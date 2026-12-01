@@ -6,6 +6,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.shiro.security.ShiroSecurityConstants;
 import org.apache.camel.component.shiro.security.ShiroSecurityToken;
+import org.apache.shiro.authc.AuthenticationException;
 
 import io.kaoto.forage.core.security.SecurityPolicyProvider;
 
@@ -28,6 +29,12 @@ public class Route extends RouteBuilder {
                 .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(401))
                 .setHeader(Exchange.CONTENT_TYPE, constant("text/plain"))
                 .setBody(constant("Unauthorized - credentials required"));
+
+        onException(AuthenticationException.class)
+                .handled(true)
+                .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(401))
+                .setHeader(Exchange.CONTENT_TYPE, constant("text/plain"))
+                .setBody(constant("Unauthorized - invalid credentials"));
 
         from("platform-http:/api/secure")
                 .process(exchange -> {

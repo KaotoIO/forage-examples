@@ -36,6 +36,25 @@
           constant:
             expression: Unauthorized - credentials required
 
+- onException:
+    exception:
+      - org.apache.shiro.authc.AuthenticationException
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - setHeader:
+          name: CamelHttpResponseCode
+          constant:
+            expression: "401"
+      - setHeader:
+          name: Content-Type
+          constant:
+            expression: text/plain
+      - setBody:
+          constant:
+            expression: Unauthorized - invalid credentials
+
 - route:
     id: secure-route
     from:
