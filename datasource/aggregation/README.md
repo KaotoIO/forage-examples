@@ -7,7 +7,7 @@ This example demonstrates a common use case in IoT systems: batching events for 
 In IoT environments, devices often send events at irregular intervals. Processing each event individually can be inefficient and costly. This pattern aggregates events into batches based on:
 
 - **Count**: Complete the batch when 5 events are received
-- **Timeout**: Complete the batch after 5000ms (5 seconds) if fewer events are received
+- **Timeout**: Complete the batch when no new event has arrived for 5000ms (5 seconds), even if fewer events were received
 
 This ensures timely processing while optimizing for batch operations, which is essential for:
 - Reducing database write operations
@@ -27,7 +27,9 @@ The `MyAggregationStrategy` (event-batching.camel.yaml:20, MyAggregationStrategy
 
 The aggregation completes when either condition is met:
 - **Completion Size**: 5 events have been collected, OR
-- **Completion Timeout**: 5000ms (5 seconds) have elapsed since the first event in the batch
+- **Completion Timeout**: no new event has arrived for the batch for 5000ms (5 seconds)
+
+The completion timeout counts inactivity, not the time since the first event: every new event for the same `eventId` restarts it. At startup the runtime logs `Using CompletionTimeout to trigger after 5000 millis of inactivity.`
 
 ## Running the Example
 
@@ -61,7 +63,7 @@ The forage plugin auto-discovers the required dependencies from the properties f
 Send events to the `direct:events` endpoint using `camel cmd send`. Events with the same `eventId` will be batched together.
 
 ```bash
-# Send 3 events with eventId=1 (batch completes after 5s timeout)
+# Send 3 events with eventId=1 (batch completes 5s after the last one)
 camel cmd send --body="Event 1" --header="eventId=1" --endpoint="direct:events" event-batching
 camel cmd send --body="Event 2" --header="eventId=1" --endpoint="direct:events" event-batching
 camel cmd send --body="Event 3" --header="eventId=1" --endpoint="direct:events" event-batching
@@ -77,15 +79,20 @@ done
 The logs demonstrate the batching behavior:
 
 ```
-2025-10-03 11:02:21.205  INFO event-batching.camel.yaml:9  : Received event with id :1 and body: Hello, Camel! 1
-2025-10-03 11:02:23.200  INFO event-batching.camel.yaml:9  : Received event with id :1 and body: Hello, Camel! 2
-2025-10-03 11:02:26.579  INFO event-batching.camel.yaml:9  : Received event with id :1 and body: Hello, Camel! 3
-...
-2025-10-03 11:03:16.819  INFO event-batching.camel.yaml:15 : Batch complete with 3 event id: 1 and events: [Hello, Camel! 1, Hello, Camel! 2, Hello, Camel! 3]
+2026-12-01 13:34:51.963  INFO event-batching.camel.yaml:9  : Received event with id :1 and body: Event 1
+2026-12-01 13:34:54.033  INFO event-batching.camel.yaml:9  : Received event with id :1 and body: Event 2
+2026-12-01 13:34:56.070  INFO event-batching.camel.yaml:9  : Received event with id :1 and body: Event 3
+2026-12-01 13:34:58.109  INFO event-batching.camel.yaml:9  : Received event with id :2 and body: Batch 1
+2026-12-01 13:35:00.149  INFO event-batching.camel.yaml:9  : Received event with id :2 and body: Batch 2
+2026-12-01 13:35:01.908  INFO event-batching.camel.yaml:15 : Batch complete with 3 event id: 1 and events: [Event 1, Event 2, Event 3]
+2026-12-01 13:35:02.178  INFO event-batching.camel.yaml:9  : Received event with id :2 and body: Batch 3
+2026-12-01 13:35:04.214  INFO event-batching.camel.yaml:9  : Received event with id :2 and body: Batch 4
+2026-12-01 13:35:06.257  INFO event-batching.camel.yaml:9  : Received event with id :2 and body: Batch 5
+2026-12-01 13:35:06.272  INFO event-batching.camel.yaml:15 : Batch complete with 5 event id: 2 and events: [Batch 1, Batch 2, Batch 3, Batch 4, Batch 5]
 ```
 
 In this example:
-- **Event ID 1**: Received 3 events, batch completed after 5-second timeout (11:02:21 → 11:03:16)
+- **Event ID 1**: Received 3 events, batch completed by the timeout about 5 seconds after its last event (13:34:56 → 13:35:01), while events for ID 2 were still arriving
 - **Event ID 2**: Received 5 events, batch completed immediately upon reaching completion size
 - Events are grouped by `eventId` and processed independently
 
