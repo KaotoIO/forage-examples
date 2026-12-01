@@ -20,9 +20,9 @@ This example demonstrates how to use Camel Forage to automatically configure a K
 
 3. **Keycloak realm and client** configured:
    - Create realm: `forage-demo`
-   - Create client: `forage-app` (confidential, with client secret `change-me`)
+   - Create client: `forage-app` (confidential, with client secret `change-me`, and **Direct access grants** enabled: the token request in [Testing](#testing) uses the password grant)
    - Create role: `user`
-   - Create a test user and assign the `user` role
+   - Create a test user `testuser` with an email, a first name and a last name, set its password to `testpassword` (not temporary), and assign the `user` role. Without those fields, or with a temporary password, Keycloak rejects the password grant with `Account is not fully set up`.
 
 ## Configuration
 
