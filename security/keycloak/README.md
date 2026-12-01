@@ -88,6 +88,30 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/api/secure
 curl http://localhost:8080/api/secure
 ```
 
+## Export
+
+Export the YAML route to Spring Boot or Quarkus:
+
+```bash
+# Spring Boot
+camel export route.camel.yaml application.properties \
+  --runtime=spring-boot \
+  --gav=com.example:keycloak-security:1.0-SNAPSHOT \
+  --directory=/tmp/keycloak-spring-boot
+
+cd /tmp/keycloak-spring-boot && mvn spring-boot:run
+
+# Quarkus
+camel export route.camel.yaml application.properties \
+  --runtime=quarkus \
+  --gav=com.example:keycloak-security:1.0-SNAPSHOT \
+  --directory=/tmp/keycloak-quarkus
+
+cd /tmp/keycloak-quarkus && mvn clean compile quarkus:dev
+```
+
+The exported application listens on port 8080 and uses the Keycloak server on port 8180, so the commands in [Testing](#testing) work unchanged. Security policies on Spring Boot and Quarkus need Forage 1.6.3 or later.
+
 ## Features Demonstrated
 
 - Automatic Keycloak security policy configuration via properties
