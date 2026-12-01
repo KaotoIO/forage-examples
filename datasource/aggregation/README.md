@@ -49,6 +49,10 @@ The completion timeout counts inactivity, not the time since the first event: ev
    ```bash
    ./setup-db.sh
    ```
+   `setup-db.sh` runs the PostgreSQL client `psql` on the host. If you don't have it, open `psql` in the container that `camel infra run postgres` started (it's named `camel-postgres`) and paste the SQL statements from `setup-db.sh`:
+   ```bash
+   docker exec -it camel-postgres psql -U test -d postgres
+   ```
 
 ### Run the Integration
 
