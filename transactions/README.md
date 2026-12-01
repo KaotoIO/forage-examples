@@ -58,6 +58,13 @@ Then create the schema:
 ./setup-db.sh
 ```
 
+`setup-db.sh` runs the PostgreSQL client `psql` on the host. If you don't have it, create the table with `psql` in the `camel-postgres` container instead:
+
+```bash
+docker exec camel-postgres psql -U test -d postgres \
+  -c 'CREATE TABLE IF NOT EXISTS test (id INTEGER PRIMARY KEY, action VARCHAR(255));'
+```
+
 ### ActiveMQ Artemis
 
 Start ActiveMQ Artemis:

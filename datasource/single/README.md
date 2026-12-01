@@ -6,6 +6,7 @@ This guide demonstrates how to use Camel Forage to run Camel Routes that interac
 
 - Apache Camel with Forage support
 - PostgreSQL database
+- The PostgreSQL client `psql`, used by `setup-db.sh` (or Docker, to run it in the database container)
 - Maven (for Spring Boot export)
 - **Forage plugin** installed:
   ```bash
@@ -38,6 +39,12 @@ Create the sample table with test data:
 ```
 
 This creates the `bar` table and inserts sample rows.
+
+`setup-db.sh` runs the PostgreSQL client `psql` on the host. If you don't have it, open `psql` in the container that `camel infra run postgres` started (it's named `camel-postgres`) and paste the SQL statements from `setup-db.sh`:
+
+```bash
+docker exec -it camel-postgres psql -U test -d postgres
+```
 
 ### 3. Run the Integration
 

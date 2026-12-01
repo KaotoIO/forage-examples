@@ -5,6 +5,7 @@ This project demonstrates how to use Camel Forage to run Apache Camel routes tha
 ## Prerequisites
 
 - Docker (for running database containers)
+- The PostgreSQL client `psql` and the MySQL client `mysql`, used by `setup-db.sh` (or run them in the database containers with `docker exec`, see below)
 - Apache Camel CLI
 - Maven (for Spring Boot export)
 - **Forage plugin** installed:
@@ -19,7 +20,7 @@ This project demonstrates how to use Camel Forage to run Apache Camel routes tha
 Start a MySQL container:
 
 ```bash
-docker run -e MYSQL_ROOT_PASSWORD=pwd -p3306:3306 mysql:8.4
+docker run --rm --name camel-mysql -e MYSQL_ROOT_PASSWORD=pwd -p3306:3306 mysql:8.4
 ```
 
 **Connection Details:**
@@ -53,6 +54,13 @@ Once both databases are running, create the schemas and sample data:
 ```
 
 This creates the MySQL `test.foo` table and the PostgreSQL `bar` table with sample rows.
+
+`setup-db.sh` runs the `psql` and `mysql` clients on the host. If you don't have them, open each client in its database container (`camel infra run postgres` names its container `camel-postgres`) and paste the matching SQL statements from `setup-db.sh`:
+
+```bash
+docker exec -it camel-postgres psql -U test -d postgres
+docker exec -it camel-mysql mysql -uroot -ppwd
+```
 
 ## Running the Integration
 

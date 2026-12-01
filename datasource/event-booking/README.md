@@ -22,6 +22,7 @@ The application handles event seat reservations through a file-based workflow:
 - Java 17 or higher
 - Maven 3.8+
 - PostgreSQL database running on localhost:5432
+- The PostgreSQL client `psql`, used by `setup-db.sh` (or Docker, to run it in the database container)
 - Apache Camel JBang
 - **Forage plugin** installed:
   ```bash
@@ -39,6 +40,12 @@ Then create the schema and sample data:
 ```
 
 This creates the `events` and `bookings` tables and inserts sample event data.
+
+`setup-db.sh` runs the PostgreSQL client `psql` on the host. If you don't have it, open `psql` in the container that `camel infra run postgres` started (it's named `camel-postgres`) and paste the SQL statements from `setup-db.sh`:
+
+```bash
+docker exec -it camel-postgres psql -U test -d postgres
+```
 
 ## Running the Application
 
