@@ -22,20 +22,18 @@ The `application.properties` file configures the AI agent:
 
 ## Running the Example
 
-### Using Camel JBang (Java DSL)
+### Using Camel JBang (YAML DSL)
 
 ```bash
-camel run main-route.camel.yaml application.properties company-knowledge-base.txt  \
-      --dep=mvn:io.kaoto.forage:forage-in-memory-store:1.6.3 \
-      --dep=mvn:io.kaoto.forage:forage-default-retrieval-augmentor:1.6.3
+camel run main-route.camel.yaml application.properties company-knowledge-base.txt
 ```
 
-The forage plugin auto-discovers most dependencies from the properties files. The RAG-specific dependencies (`forage-in-memory-store` and `forage-default-retrieval-augmentor`) still need to be specified explicitly (see [KaotoIO/forage#229](https://github.com/KaotoIO/forage/issues/229)).
+The forage plugin auto-discovers the required dependencies from the properties files, including the RAG ones (`forage-in-memory-store` and `forage-default-retrieval-augmentor`), so no `--dep` flags are needed.
 
 Or run the script:
 
 ```bash
-run-rag-agent.sh
+./run-rag-agent.sh
 ```
 
 
@@ -47,12 +45,12 @@ run-rag-agent.sh
 ## Execution result
 
 The route once sends a question to the chat model `Describe the Miles of Camels Car Rental cancellations policy for cancelling 24 hours before pickup. What is the refund amount?`
-The response is written into console. Based on the information from the `company-knowledge-base.txt`, the answer should contain staement similar to this one: `full refund would be given when cancelling 24 hours before pickup.`
+The response is written into console. Based on the information from the `company-knowledge-base.txt`, the answer should contain a statement similar to this one: `full refund would be given when cancelling 24 hours before pickup.`
 
+The RAG properties turn RAG on: as long as they are set, the plugin adds the RAG dependencies and the agent answers from the knowledge base. To see the answer without RAG, run the agent with only its model properties: remove (or comment out) the `#RAG` block of `application.properties`, keeping the three `forage.ollama.agent.model.kind`, `forage.ollama.agent.model.name` and `forage.ollama.agent.base.url` properties, then run:
 
-When the route is started without the RAG, use the command:
 ```bash
-camel run main-route.camel.yaml application.properties company-knowledge-base.txt
+camel run main-route.camel.yaml application.properties
 ```
 
 The response does not contain full refund confirmation and should contain a disclaimer, that the terms may vary.
