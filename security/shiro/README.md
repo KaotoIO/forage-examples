@@ -61,11 +61,31 @@ curl http://localhost:8080/api/public
 curl -H "X-Username: admin" -H "X-Password: secret" http://localhost:8080/api/secure
 ```
 
+Returns `Access granted - you have the required role`.
+
 ### Secure endpoint with insufficient role
 
 ```bash
-curl -H "X-Username: guest" -H "X-Password: guest" http://localhost:8080/api/secure
+curl -i -H "X-Username: guest" -H "X-Password: guest" http://localhost:8080/api/secure
 ```
+
+Returns HTTP 403 `Access denied - insufficient permissions`: `guest` authenticates, but doesn't have the `admin` role.
+
+### Secure endpoint with a wrong password
+
+```bash
+curl -i -H "X-Username: admin" -H "X-Password: wrong" http://localhost:8080/api/secure
+```
+
+Returns HTTP 401 `Unauthorized - invalid credentials`: Shiro rejects the login with an `org.apache.shiro.authc.AuthenticationException` (so does an unknown user), and the route's `onException` maps it to 401.
+
+### Secure endpoint without credentials
+
+```bash
+curl -i http://localhost:8080/api/secure
+```
+
+Returns HTTP 401 `Unauthorized - credentials required`.
 
 ## Features Demonstrated
 
