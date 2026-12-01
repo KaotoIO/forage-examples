@@ -95,4 +95,4 @@ camel export route.camel.yaml application.properties hello.wsdl \
 cd /tmp/cxf-server-quarkus && mvn clean compile quarkus:dev
 ```
 
-> **Note:** When exporting to Quarkus, you may need to adjust the CXF address to a relative path (e.g., `/services/hello`) because Quarkus manages the HTTP server.
+> **Note:** Keep the absolute `localhost` address in `forage.helloServer.cxf.address` when you export. On Spring Boot and Quarkus, the runtime's HTTP server serves the CXF endpoint, and Forage rewrites an absolute `localhost` server address to a path under the CXF servlet root (`/services` by default; `cxf.path` on Spring Boot, `quarkus.cxf.path` on Quarkus), so the service stays at `http://localhost:8080/services/hello` (the log shows `adapting to relative path '/hello'`). Don't set a relative address yourself: it is taken as relative to the servlet root, so `/services/hello` publishes the service at `/services/services/hello` and the test caller gets a 404.
