@@ -45,6 +45,12 @@ This creates the `bar` table and inserts sample rows.
 camel run route.camel.yaml application.properties
 ```
 
+Or run the same routes written in the Java DSL:
+
+```bash
+camel run Route.java application.properties
+```
+
 The forage plugin auto-discovers the required dependencies from the properties files, so no `--dep` flags are needed.
 
 ## DataSource Configuration

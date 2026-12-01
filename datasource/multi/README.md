@@ -60,6 +60,12 @@ This creates the MySQL `test.foo` table and the PostgreSQL `bar` table with samp
 camel run route.camel.yaml application.properties
 ```
 
+Or run the same routes written in the Java DSL:
+
+```bash
+camel run Route.java application.properties
+```
+
 The forage plugin auto-discovers the required dependencies from the properties files, so no `--dep` flags are needed.
 
 The integration creates two datasources (`ds1` and `ds2`) that can be referenced in Camel routes following Camel best practices.

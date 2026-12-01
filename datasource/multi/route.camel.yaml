@@ -78,7 +78,7 @@
               dataSourceName: ds1
         - log:
             id: log-2176-3777-4035
-            message: from jdbc postgresql - ${body}
+            message: from spring jdbc postgresql - ${body}
         - setBody:
             id: setBody-2643-3720
             simple:
@@ -90,4 +90,4 @@
               dataSourceName: ds2
         - log:
             id: log-8472-1184
-            message: from jdbc mysql - ${body}
+            message: from spring jdbc mysql - ${body}
