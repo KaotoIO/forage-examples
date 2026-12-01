@@ -197,6 +197,23 @@ camel export transaction.camel.yaml application.properties \
  --runtime=spring-boot --dir=spring-boot-export
 ```
 
+```bash
+cd spring-boot-export && mvn spring-boot:run
+```
+
+### Camel Quarkus
+
+The example can be exported to a Camel Quarkus project via
+
+```bash
+camel export transaction.camel.yaml application.properties \
+ --runtime=quarkus --dir=quarkus-export
+```
+
+```bash
+cd quarkus-export && mvn clean compile quarkus:dev
+```
+
 ### Monitor Artemis Console
 
 The Artemis console is available at:
