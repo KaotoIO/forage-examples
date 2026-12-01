@@ -87,6 +87,30 @@ curl -i http://localhost:8080/api/secure
 
 Returns HTTP 401 `Unauthorized - credentials required`.
 
+## Export
+
+Export the YAML route to Spring Boot or Quarkus. Pass `shiro.ini` too: the export copies it to `src/main/resources`, where `forage.shiro.ini.resource.path=classpath:shiro.ini` finds it.
+
+```bash
+# Spring Boot
+camel export route.camel.yaml application.properties shiro.ini \
+  --runtime=spring-boot \
+  --gav=com.example:shiro-security:1.0-SNAPSHOT \
+  --directory=/tmp/shiro-spring-boot
+
+cd /tmp/shiro-spring-boot && mvn spring-boot:run
+
+# Quarkus
+camel export route.camel.yaml application.properties shiro.ini \
+  --runtime=quarkus \
+  --gav=com.example:shiro-security:1.0-SNAPSHOT \
+  --directory=/tmp/shiro-quarkus
+
+cd /tmp/shiro-quarkus && mvn clean compile quarkus:dev
+```
+
+The exported application listens on port 8080, so the commands in [Testing](#testing) work unchanged. Security policies on Spring Boot and Quarkus need Forage 1.6.3 or later.
+
 ## Features Demonstrated
 
 - Automatic Shiro security policy configuration via properties
